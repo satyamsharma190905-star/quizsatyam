@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Registration</title>
+</head>
+<body>
+    <h2>Registration Test</h2>
+    <button onclick="testRegister()">Test Register</button>
+    <button onclick="viewUsers()">View Users</button>
+    <button onclick="clearUsers()">Clear Users</button>
+    <pre id="output"></pre>
+
+    <script>
+        function testRegister() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const newUser = {
+                id: 'user_' + Date.now(),
+                username: 'testuser',
+                email: 'test@test.com',
+                password: 'test123',
+                createdAt: new Date().toISOString()
+            };
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            document.getElementById('output').textContent = 'User registered!\n' + JSON.stringify(newUser, null, 2);
+        }
+
+        function viewUsers() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            document.getElementById('output').textContent = 'Total users: ' + users.length + '\n\n' + JSON.stringify(users, null, 2);
+        }
+
+        function clearUsers() {
+            localStorage.removeItem('users');
+            document.getElementById('output').textContent = 'Users cleared!';
+        }
+    </script>
+</body>
+</html>

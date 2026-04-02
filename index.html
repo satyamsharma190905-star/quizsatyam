@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>web based assessment and evaluation system</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="config.js"></script>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="header">
+        <div class="logo"></div>
+        <h1 class="main-title">Assessment</h1>
+        <div class="header-buttons">
+        
+            <button onclick="showAnalytics()">📊 Analytics</button>
+            <button onclick="showProfile()" data-translate="profile">Profile</button>
+            <button onclick="logout()" data-translate="logout">Logout</button>
+        </div>
+    </div>
+    <div class="content">
+        
+        <div id="start-screen" class="screen active">
+            <div class="welcome-section">
+                <p class="user-welcome" id="user-welcome">Welcome back!</p>
+            </div>
+                
+                <div class="stats-overview">
+                    <div class="stat-item">
+                        <div class="stat-number" id="total-quizzes">0</div>
+                        <div class="stat-label">Quizzes</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="avg-score">0%</div>
+                        <div class="stat-label">Avg Score</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="best-category">-</div>
+                        <div class="stat-label">Best Category</div>
+                    </div>
+                </div>
+                
+                <div class="quick-features">
+                    <div class="feature-badge">
+                        <img src="chart.svg" alt="Chart" width="20" height="20" style="vertical-align: middle; margin-right: 4px;"> 9 Categories
+                    </div>
+                    <div class="feature-badge">
+                        <img src="gear.svg" alt="Gear" width="20" height="20" style="vertical-align: middle; margin-right: 4px;"> 3 Levels
+                    </div>
+                    <div class="feature-badge">
+                        <img src="stopwatch.svg" alt="Timer" width="20" height="20" style="vertical-align: middle; margin-right: 4px;"> Timer
+                    </div>
+                </div>
+                
+            <div class="main-action">
+                <button class="start-quiz-btn" onclick="showCategories()">
+                    <img src="rocket-emoji.svg" alt="Rocket" width="20" height="20" style="vertical-align: middle; margin-right: 8px;"> <span>Start</span>
+                </button>
+            </div>
+        </div>
+
+        
+        <div id="category-screen" class="screen">
+            <div class="section-header">
+                <h2>Choose Your Challenge</h2>
+                <p>Select category and difficulty - Live questions from API</p>
+            </div>
+                    
+                    <div class="categories-grid">
+                        <div class="category-card" data-category="science">
+                            <img src="microscope.svg" alt="Science" width="48" height="48" class="category-icon">
+                            <div class="category-name">Science</div>
+                        </div>
+                        <div class="category-card" data-category="history">
+                            <img src="books.svg" alt="History" width="48" height="48" class="category-icon">
+                            <div class="category-name">History</div>
+                        </div>
+                        <div class="category-card" data-category="sports">
+                            <img src="soccer.svg" alt="Sports" width="48" height="48" class="category-icon">
+                            <div class="category-name">Sports</div>
+                        </div>
+                        <div class="category-card" data-category="technology">
+                            <img src="laptop.svg" alt="Technology" width="48" height="48" class="category-icon">
+                            <div class="category-name">Technology</div>
+                        </div>
+                        <div class="category-card" data-category="currentaffairs">
+                            <img src="earth.svg" alt="Current Affairs" width="48" height="48" class="category-icon">
+                            <div class="category-name">Current Affairs</div>
+                        </div>
+                        <div class="category-card" data-category="geography">
+                            <img src="map.svg" alt="Geography" width="48" height="48" class="category-icon">
+                            <div class="category-name">Geography</div>
+                        </div>
+                        <div class="category-card" data-category="entertainment">
+                            <img src="movie.svg" alt="Entertainment" width="48" height="48" class="category-icon">
+                            <div class="category-name">Entertainment</div>
+                        </div>
+                        <div class="category-card" data-category="business">
+                            <img src="briefcase.svg" alt="Business" width="48" height="48" class="category-icon">
+                            <div class="category-name">Business</div>
+                        </div>
+                        <div class="category-card" data-category="programming">
+                            <img src="programming.png" alt="Programming" width="48" height="48" class="category-icon">
+                            <div class="category-name">Programming</div>
+                            <div class="programming-languages" style="display: none; margin-top: 0.5rem;">
+                                <div class="lang-option" data-language="c">C</div>
+                                <div class="lang-option" data-language="cpp">C++</div>
+                                <div class="lang-option" data-language="java">Java</div>
+                                <div class="lang-option" data-language="python">Python</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="difficulty-section">
+                        <h3 style="color: white; text-align: center; margin-bottom: 1rem; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">Select Difficulty</h3>
+                        <div class="difficulty-options">
+                            <div class="difficulty-btn selected" data-difficulty="easy">Easy</div>
+                            <div class="difficulty-btn" data-difficulty="medium">Medium</div>
+                            <div class="difficulty-btn" data-difficulty="hard">Hard</div>
+                        </div>
+                    </div>
+                    
+            <div class="category-actions">
+                <button class="btn btn-primary btn-large" onclick="validateAndStartQuiz()">
+                    <img src="rocket-emoji.svg" alt="Rocket" width="16" height="16" style="vertical-align: middle; margin-right: 8px;"> Start
+                </button>
+                <button class="btn btn-secondary btn-large" onclick="showStart()">
+                    <img src="house-emoji.svg" alt="Home" width="16" height="16" style="vertical-align: middle; margin-right: 8px;"> Back to Home
+                </button>
+            </div>
+        </div>
+
+        
+        <div id="quiz-screen" class="screen">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="quiz-top-bar">
+                <div class="timer" id="timer"><img src="stopwatch.svg" alt="Timer" width="20" height="20" style="vertical-align: middle; margin-right: 4px;"> 0s</div>
+                <button class="btn btn-pause" id="pause-btn" onclick="togglePause()">⏸ Pause</button>
+            </div>
+            <div id="pause-overlay" class="pause-overlay" style="display:none;">
+                <div class="pause-card">
+                    <div class="pause-icon">⏸</div>
+                    <h2>Quiz Paused</h2>
+                    <p>Your progress is saved. Resume when you're ready.</p>
+                    <button class="btn btn-primary" onclick="togglePause()">▶ Resume Quiz</button>
+                </div>
+            </div>
+            <div class="question-container">
+                <div class="question" id="question-text">Loading question...</div>
+                <div class="options" id="options-container"></div>
+            </div>
+            <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>Next Question →</button>
+        </div>
+
+        
+        <div id="results-screen" class="screen">
+            <div class="results">
+                <h2><img src="trophy-emoji.svg" alt="Trophy" width="24" height="24" style="vertical-align: middle; margin-right: 8px;"> Quiz Complete!</h2>
+                <div class="score" id="final-score">85%</div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card correct">
+                        <div class="stat-number" id="correct-count">4</div>
+                        <div class="stat-label">Correct</div>
+                    </div>
+                    <div class="stat-card incorrect">
+                        <div class="stat-number" id="incorrect-count">1</div>
+                        <div class="stat-label">Incorrect</div>
+                    </div>
+                    <div class="stat-card time">
+                        <div class="stat-number" id="total-time">2:30</div>
+                        <div class="stat-label">Time</div>
+                    </div>
+                    <div class="stat-card accuracy">
+                        <div class="stat-number" id="accuracy">80%</div>
+                        <div class="stat-label">Accuracy</div>
+                    </div>
+                </div>
+
+                <div style="margin: 1.5rem 0;">
+                    <div id="badge-display" style="margin: 0.5rem 0;"><img src="trophy-emoji.svg" alt="Medal" width="40" height="40"></div>
+                    <div id="badge-title" style="font-size: 1.2rem; color: #7f8c8d;">Expert</div>
+                </div>
+
+                <div class="social-actions">
+                    <button class="btn btn-social" onclick="downloadPDF()">📄 Download PDF</button>
+                    <button class="btn btn-social" onclick="printResults()">🖨️ Print Results</button>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="showReview()"><img src="clipboard-emoji.svg" alt="Review" width="16" height="16" style="vertical-align: middle; margin-right: 8px;"> Review Questions</button> 
+                    <button class="btn btn-primary" onclick="showCategories()"><img src="refresh.svg" alt="Refresh" width="16" height="16" style="vertical-align: middle; margin-right: 8px;"> Try Again</button>
+                    <button class="btn" onclick="showStart()"><img src="house-emoji.svg" alt="Home" width="16" height="16" style="vertical-align: middle; margin-right: 8px;"> Home</button>
+                </div>
+            </div>
+        </div>
+
+        
+        <div id="review-screen" class="screen">
+            <div class="review-header">
+                <h1 class="main-title">Evaluation</h1>
+                <h2><img src="clipboard-emoji.svg" alt="Review" width="24" height="24" style="vertical-align: middle; margin-right: 8px;"> Question Review</h2>
+                <p>Review your answers and see the correct solutions</p>
+            </div>
+            
+            <div id="review-container"></div>
+            
+            <div class="action-buttons">
+                <button class="btn" onclick="showResults()">← Back to Results</button>
+                <button class="btn btn-primary" onclick="showCategories()"><img src="refresh.svg" alt="Refresh" width="16" height="16" style="vertical-align: middle; margin-right: 8px;"> Try Again</button>
+            </div>
+        </div>
+
+       
+
+
+        <!-- Analytics Dashboard -->
+        <div id="analytics-screen" class="screen">
+            <div class="section-header">
+                <h2>📊 Advanced Analytics Dashboard</h2>
+                <p>Track your performance and progress over time</p>
+            </div>
+            
+            <div class="analytics-filters">
+                <select id="time-filter" onchange="updateAnalytics()">
+                    <option value="all">All Time</option>
+                    <option value="week">Last 7 Days</option>
+                    <option value="month">Last 30 Days</option>
+                </select>
+            </div>
+            
+            <div class="analytics-summary">
+                <div class="summary-card">
+                    <div class="summary-icon">🎯</div>
+                    <div class="summary-data">
+                        <div class="summary-number" id="analytics-avg">0%</div>
+                        <div class="summary-label">Average Score</div>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">📈</div>
+                    <div class="summary-data">
+                        <div class="summary-number" id="analytics-trend">+0%</div>
+                        <div class="summary-label">Trend</div>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">🏆</div>
+                    <div class="summary-data">
+                        <div class="summary-number" id="analytics-best">0%</div>
+                        <div class="summary-label">Best Score</div>
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-icon">📊</div>
+                    <div class="summary-data">
+                        <div class="summary-number" id="analytics-total">0</div>
+                        <div class="summary-label">Total Quizzes</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Performance Over Time</h3>
+                    <canvas id="lineChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Category Distribution</h3>
+                    <canvas id="pieChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Category Performance</h3>
+                    <canvas id="barChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Score vs Average</h3>
+                    <canvas id="comparisonChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="insights-section">
+                <h3>💡 Performance Insights</h3>
+                <div id="insights-container"></div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn" onclick="showStart()">← Back to Home</button>
+            </div>
+        </div>
+
+        <div id="profile-screen" class="screen">
+            <div class="profile-header">
+                <h2><img src="user-emoji.svg" alt="Profile" width="24" height="24" style="vertical-align: middle; margin-right: 8px;"> Profile</h2>
+            </div>
+
+            <!-- Profile Info Card -->
+            <div class="profile-info-card">
+                <div class="profile-avatar" id="profile-avatar">🧑</div>
+                <div class="profile-details">
+                    <div class="profile-detail-row">
+                        <span class="profile-detail-label">Username</span>
+                        <span class="profile-detail-value" id="profile-display-username">—</span>
+                    </div>
+                    <div class="profile-detail-row">
+                        <span class="profile-detail-label">Email</span>
+                        <span class="profile-detail-value" id="profile-display-email">—</span>
+                    </div>
+                    <div class="profile-detail-row">
+                        <span class="profile-detail-label">Full Name</span>
+                        <span class="profile-detail-value" id="profile-display-fullname">—</span>
+                    </div>
+                    <div class="profile-detail-row">
+                        <span class="profile-detail-label">Bio</span>
+                        <span class="profile-detail-value" id="profile-display-bio">—</span>
+                    </div>
+                    <div class="profile-detail-row">
+                        <span class="profile-detail-label">Member Since</span>
+                        <span class="profile-detail-value" id="profile-display-joined">—</span>
+                    </div>
+                </div>
+                <button class="btn btn-edit-profile" onclick="openEditProfile()">✏️ Edit Profile</button>
+            </div>
+
+            <div class="profile-stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="profile-total-quizzes">0</div>
+                    <div class="stat-label">Total Quizzes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="profile-avg-score">0%</div>
+                    <div class="stat-label">Average Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="profile-best-score">0%</div>
+                    <div class="stat-label">Best Score</div>
+                </div>
+            </div>
+
+            <div class="quiz-history">
+                <h3><img src="chart.svg" alt="Stats" width="20" height="20" style="vertical-align: middle; margin-right: 8px;"> Quiz History</h3>
+                <div id="history-container"></div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn" onclick="showStart()">← Back to Home</button>
+            </div>
+        </div>
+
+        <!-- Edit Profile Modal -->
+        <div id="edit-profile-modal" class="modal">
+            <div class="modal-content">
+                <h2>✏️ Edit Profile</h2>
+                <p>Update your profile information below.</p>
+
+                <!-- Avatar Picker -->
+                <div class="avatar-picker">
+                    <div class="avatar-picker-label">Choose Avatar</div>
+                    <div class="avatar-options" id="avatar-options">
+                        <span class="avatar-opt" onclick="selectAvatar(this)">🧑</span>
+                        <span class="avatar-opt" onclick="selectAvatar(this)">👩</span>
+                        <span class="avatar-opt" onclick="selectAvatar(this)">🧔</span>
+                        <span class="avatar-opt" onclick="selectAvatar(this)">👨‍💻</span>
+                        <span class="avatar-opt" onclick="selectAvatar(this)">👩‍💻</span>
+                        <span class="avatar-opt" onclick="selectAvatar(this)">🦸</span>
+                        <span class="avatar-opt" onclick="selectAvatar(this)">🧠</span>
+                        <span class="avatar-opt" onclick="selectAvatar(this)">🎓</span>
+                        <span class="avatar-opt" onclick="selectAvatar(this)">🐱</span>
+                        <span class="avatar-opt" onclick="selectAvatar(this)">🦊</span>
+                    </div>
+                </div>
+
+                <form onsubmit="submitEditProfile(event)">
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" id="ep-username" placeholder="Username" required minlength="3">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="ep-email" placeholder="Email" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="ep-fullname" placeholder="Your full name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Bio</label>
+                        <textarea id="ep-bio" placeholder="Tell something about yourself..." rows="2" style="width:100%;padding:12px;border:2px solid #e9ecef;border-radius:8px;font-size:1rem;resize:vertical;"></textarea>
+                    </div>
+
+                    <!-- Password Section -->
+                    <div class="pw-section">
+                        <button type="button" class="pw-toggle-btn" onclick="togglePasswordSection()">
+                            <span id="pw-toggle-icon">▶</span> Change Password
+                        </button>
+                        <div id="pw-fields" style="display:none;margin-top:0.8rem;">
+                            <div class="form-group">
+                                <label class="form-label">New Password</label>
+                                <div class="pw-input-wrap">
+                                    <input type="password" id="ep-new-pw" placeholder="Min 6 characters" oninput="updateStrength(this.value)">
+                                    <button type="button" class="pw-eye" onclick="toggleEye('ep-new-pw', this)">👁</button>
+                                </div>
+                                <div class="pw-strength-bar"><div id="pw-strength-fill"></div></div>
+                                <div id="pw-strength-label" class="pw-strength-label"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Confirm New Password</label>
+                                <div class="pw-input-wrap">
+                                    <input type="password" id="ep-confirm-pw" placeholder="Repeat new password" oninput="checkConfirm(this.value)">
+                                    <button type="button" class="pw-eye" onclick="toggleEye('ep-confirm-pw', this)">👁</button>
+                                </div>
+                                <div id="pw-match-msg" class="pw-match-msg"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-buttons">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <button type="button" class="btn" onclick="closeEditProfile()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

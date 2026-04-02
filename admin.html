@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel </title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="header">
+        <div class="logo"><img src="tools-emoji.svg" alt="Admin Logo" width="60" height="60"></div>
+        <h1 class="main-title">Admin Panel</h1>
+        <div class="header-buttons">
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+    <div class="content">
+        <div class="admin-panel">
+            
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <h3>Total Users</h3>
+                    <div class="stat-number" id="total-users">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Quizzes</h3>
+                    <div class="stat-number" id="total-quizzes">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Average Score</h3>
+                    <div class="stat-number" id="avg-score">0%</div>
+                </div>
+            </div>
+
+            <div class="admin-actions">
+                <button class="btn btn-primary" onclick="showAddQuestion()">➕ Add New Question</button>
+            </div>
+
+            <div id="add-question-form" class="admin-section" style="display: none;">
+                <h2>➕ Add New Question</h2>
+                <form onsubmit="addQuestion(event)">
+                    <div class="form-group">
+                        <label>Category:</label>
+                        <select id="question-category" required>
+                            <option value="science">Science</option>
+                            <option value="history">History</option>
+                            <option value="sports">Sports</option>
+                            <option value="technology">Technology</option>
+                            <option value="currentaffairs">Current Affairs</option>
+                            <option value="geography">Geography</option>
+                            <option value="entertainment">Entertainment</option>
+                            <option value="business">Business</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Difficulty:</label>
+                        <select id="question-difficulty" required>
+                            <option value="easy">Easy</option>
+                            <option value="medium">Medium</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Question:</label>
+                        <textarea id="question-text" required placeholder="Enter your question here..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Option A:</label>
+                        <input type="text" id="option-a" required placeholder="First option">
+                    </div>
+                    <div class="form-group">
+                        <label>Option B:</label>
+                        <input type="text" id="option-b" required placeholder="Second option">
+                    </div>
+                    <div class="form-group">
+                        <label>Option C:</label>
+                        <input type="text" id="option-c" required placeholder="Third option">
+                    </div>
+                    <div class="form-group">
+                        <label>Option D:</label>
+                        <input type="text" id="option-d" required placeholder="Fourth option">
+                    </div>
+                    <div class="form-group">
+                        <label>Correct Answer:</label>
+                        <select id="correct-answer" required>
+                            <option value="0">Option A</option>
+                            <option value="1">Option B</option>
+                            <option value="2">Option C</option>
+                            <option value="3">Option D</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Add Question</button>
+                        <button type="button" class="btn" onclick="hideAddQuestion()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="admin-sections">
+                <div class="admin-section">
+                    <h2><img src="chart.svg" alt="Stats" width="24" height="24" style="vertical-align: middle; margin-right: 8px;"> Recent Quiz Results</h2>
+                    <div id="recent-results"></div>
+                </div>
+
+                <div class="admin-section">
+                    <h2><img src="user-emoji.svg" alt="Users" width="24" height="24" style="vertical-align: middle; margin-right: 8px;"> Registered Users</h2>
+                    <div id="users-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const admin = JSON.parse(sessionStorage.getItem('currentAdmin') || 'null');
+            if (!admin) {
+                window.location.href = 'login.html';
+                return;
+            }
+            loadAdminData();
+        });
+
+        function loadAdminData() {
+            
+            const users = JSON.parse(localStorage.getItem('users') || '[]').filter(user => user.username);
+            document.getElementById('total-users').textContent = users.length;
+
+            
+            let allResults = [];
+            users.forEach(user => {
+                const userHistory = JSON.parse(localStorage.getItem(`history_${user.username}`) || '[]');
+                allResults = allResults.concat(userHistory);
+            });
+            
+            document.getElementById('total-quizzes').textContent = allResults.length;
+
+            
+            const avgScore = allResults.length > 0 ? 
+                Math.round(allResults.reduce((sum, r) => sum + r.score, 0) / allResults.length) : 0;
+            document.getElementById('avg-score').textContent = avgScore + '%';
+
+            
+            const recentResults = allResults.slice(-10).reverse();
+            const resultsHTML = recentResults.map(result => `
+                <div class="result-item">
+                    <strong>${result.username || 'Unknown'}</strong> - ${result.category} (${result.difficulty})
+                    <span class="score">${result.score}%</span>
+                    <small>${new Date(result.date).toLocaleDateString()}</small>
+                </div>
+            `).join('');
+            document.getElementById('recent-results').innerHTML = resultsHTML || '<p>No quiz results yet.</p>';
+
+            // Display users
+            const usersHTML = users.map(user => `
+                <div class="user-item" id="user-item-${user.id}">
+                    <div class="user-info">
+                        <strong>${user.avatar || '\ud83e\uddd1'} ${user.username}</strong><br>
+                        <small>Email: ${user.email || 'N/A'}</small><br>
+                        <small>Registered: ${user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}</small><br>
+                        <small>Quizzes: ${(JSON.parse(localStorage.getItem('history_' + user.username) || '[]')).length} &nbsp;|&nbsp; Best: ${user.bestScore || 0}%</small>
+                    </div>
+                    <button class="btn-remove-user" onclick="removeUser('${user.id}', '${user.username}')">🗑 Remove</button>
+                </div>
+            `).join('');
+            document.getElementById('users-list').innerHTML = usersHTML || '<p>No users registered yet.</p>';
+        }
+
+        function removeUser(userId, username) {
+            if (!confirm(`Remove user "${username}"? This will delete their account and all quiz history permanently.`)) return;
+
+            // Remove from users array
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const updated = users.filter(u => u.id !== userId);
+            localStorage.setItem('users', JSON.stringify(updated));
+
+            // Remove quiz history
+            localStorage.removeItem(`history_${username}`);
+
+            // Remove card from DOM instantly
+            const card = document.getElementById(`user-item-${userId}`);
+            if (card) card.remove();
+
+            // Refresh stats
+            loadAdminData();
+        }
+
+        function showAddQuestion() {
+            document.getElementById('add-question-form').style.display = 'block';
+        }
+
+        function hideAddQuestion() {
+            document.getElementById('add-question-form').style.display = 'none';
+            document.querySelector('#add-question-form form').reset();
+        }
+
+        function addQuestion(event) {
+            event.preventDefault();
+            
+            const category = document.getElementById('question-category').value;
+            const difficulty = document.getElementById('question-difficulty').value;
+            const question = document.getElementById('question-text').value;
+            const options = [
+                document.getElementById('option-a').value,
+                document.getElementById('option-b').value,
+                document.getElementById('option-c').value,
+                document.getElementById('option-d').value
+            ];
+            const correct = parseInt(document.getElementById('correct-answer').value);
+
+            
+            const customQuestions = JSON.parse(localStorage.getItem('customQuestions') || '{}');
+            
+            
+            if (!customQuestions[category]) {
+                customQuestions[category] = {};
+            }
+            if (!customQuestions[category][difficulty]) {
+                customQuestions[category][difficulty] = [];
+            }
+
+            
+            customQuestions[category][difficulty].push({
+                question: question,
+                options: options,
+                correct: correct
+            });
+
+            localStorage.setItem('customQuestions', JSON.stringify(customQuestions));
+            
+            alert('Question added successfully!');
+            hideAddQuestion();
+        }
+
+        function logout() {
+            sessionStorage.removeItem('currentAdmin');
+            window.location.href = 'login.html';
+        }
+    </script>
+
+    <style>
+        .admin-panel {
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .admin-actions {
+            margin-bottom: 2rem;
+             background: #fff;
+        }
+
+        .admin-sections {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            text-align: left;
+        }
+
+        .admin-section {
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .admin-section h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+
+        .result-item, .user-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-info { flex: 1; line-height: 1.6; }
+
+        .btn-remove-user {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.4rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s, transform 0.1s;
+            flex-shrink: 0;
+        }
+
+        .btn-remove-user:hover {
+            background: #c0392b;
+            transform: translateY(-1px);
+        }
+
+        .score {
+            background: #2c3e50;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .admin-sections {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</body>
+</html>

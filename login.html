@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Panel</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'></text></svg>">
+    <link rel="stylesheet" href="styles.css">
+    <script src="i18n.js"></script>
+</head> 
+<body>
+    <div class="bg-animation"></div>
+    <div class="container">
+        <div class="screen active">
+            <div class="welcome-content">
+                <div class="logo"></div>                <button id="lang-toggle-btn" onclick="toggleLanguage()" style="position:fixed;top:16px;right:16px;background:#1e2a3a;color:white;border:none;padding:0.5rem 1rem;border-radius:10px;cursor:pointer;font-size:0.9rem;z-index:999;">🌐 हिंदी</button>
+                <h1 class="main-title" data-i18n="appTitle">SELF ASSESSMENT AND EVALUATION SYSTEM</h1>
+              
+            
+                <div class="category-screen">
+                    <div class="login-tabs">
+                        <div class="difficulty-btn selected" onclick="showUserLogin()" data-i18n="userLogin">User Login</div>
+                        <div class="difficulty-btn" onclick="showAdminLogin()" data-i18n="adminLogin">Admin Login</div>
+                    </div>
+
+                    
+                    <div id="user-login" class="login-form active">
+                        <form onsubmit="userLogin(event)">
+                            <div class="form-group">
+                                <input type="text" id="username" data-i18n="usernameLabel" data-i18n-attr="placeholder" placeholder="Username" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="password" id="password" data-i18n="passwordLabel" data-i18n-attr="placeholder" placeholder="Password" required>
+                            </div>
+                            <button type="submit" class="start-button" data-i18n="login">Login</button>
+                        </form>
+                        <button type="button" onclick="showRegister()" class="start-button" data-i18n="registerNew" style="background: #7f8c8d!important; margin-top: 0.5rem;">Register New Account</button>
+                    </div>
+
+                    
+                    <div id="admin-login" class="login-form">
+                        <form onsubmit="adminLogin(event)">
+                            <div class="form-group">
+                                <input type="text" id="admin-username" data-i18n="adminUsername" data-i18n-attr="placeholder" placeholder="Admin Username" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="password" id="admin-password" data-i18n="adminPassword" data-i18n-attr="placeholder" placeholder="Admin Password" required>
+                            </div>
+                            <button type="submit" class="start-button" data-i18n="adminLogin">Admin Login</button>
+                        </form>
+                    </div>
+
+                    
+                    <div id="register-form" class="login-form">
+                        <form onsubmit="register(event)">
+                            <div class="form-group">
+                                <input type="text" id="reg-username" data-i18n="usernameLabel" data-i18n-attr="placeholder" placeholder="Username" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="email" id="reg-email" data-i18n="emailLabel" data-i18n-attr="placeholder" placeholder="Email" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="password" id="reg-password" data-i18n="passwordLabel" data-i18n-attr="placeholder" placeholder="Password" required>
+                            </div>
+                            <button type="submit" class="start-button" data-i18n="register">Register</button>
+                        </form>
+                        <button type="button" onclick="showUserLogin()" class="start-button" data-i18n="backToLogin" style="background: linear-gradient(45deg, #95a5a6, #7f8c8d) !important; margin-top: 0.5rem;">Back to Login</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        function showUserLogin() {
+            document.querySelectorAll('.login-form').forEach(f => f.classList.remove('active'));
+            document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById('user-login').classList.add('active');
+            document.querySelector('.difficulty-btn').classList.add('selected');
+        }
+
+        function showAdminLogin() {
+            document.querySelectorAll('.login-form').forEach(f => f.classList.remove('active'));
+            document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('selected'));
+            document.getElementById('admin-login').classList.add('active');
+            document.querySelectorAll('.difficulty-btn')[1].classList.add('selected');
+        }
+
+        function showRegister() {
+            document.querySelectorAll('.login-form').forEach(f => f.classList.remove('active'));
+            document.getElementById('register-form').classList.add('active');
+        }
+
+        
+        function userLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                showNotification(t('usernameLabel') + ' / ' + t('passwordLabel') + ' required', 'error');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                localStorage.setItem('userId', user.id);
+                localStorage.setItem('username', user.username);
+                localStorage.setItem('email', user.email);
+                sessionStorage.setItem('currentUser', JSON.stringify({
+                    id: user.id,
+                    username: user.username,
+                    email: user.email,
+                    createdAt: user.createdAt
+                }));
+                showNotification(t('loginSuccess'), 'success');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } else {
+                showNotification(t('invalidCredentials'), 'error');
+            }
+        }
+
+        
+        function adminLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('admin-username').value;
+            const password = document.getElementById('admin-password').value;
+
+            if (username === 'admin' && password === 'admin123') {
+                sessionStorage.setItem('currentAdmin', JSON.stringify({ username: 'admin' }));
+                window.location.href = 'admin.html';
+            } else {
+                alert('Invalid admin credentials');
+            }
+        }
+
+        
+        function register(event) {
+            event.preventDefault();
+            console.log('Register function called');
+            const username = document.getElementById('reg-username').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+            console.log('Form values:', {username, email, password});
+
+            
+            if (username.length < 3) {
+                showNotification(t('username') + ': min 3 chars', 'error');
+                return;
+            }
+            if (password.length < 6) {
+                showNotification(t('passwordLabel') + ': min 6 chars', 'error');
+                return;
+            }
+            if (!email.includes('@')) {
+                showNotification(t('emailLabel') + ': invalid', 'error');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            if (users.find(u => u.username && u.username.toLowerCase() === username.toLowerCase())) {
+                showNotification(t('username') + ' already exists', 'error');
+                return;
+            }
+            if (users.find(u => u.email && u.email.toLowerCase() === email.toLowerCase())) {
+                showNotification(t('email') + ' already registered', 'error');
+                return;
+            }
+            
+            const newUser = {
+                id: 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+                username: username,
+                email: email,
+                password: password,
+                createdAt: new Date().toISOString(),
+                totalQuizzes: 0,
+                bestScore: 0,
+                avgScore: 0
+            };
+            
+            users.push(newUser);
+            console.log('Saving user:', newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            console.log('Users in storage:', JSON.parse(localStorage.getItem('users')));
+            
+            
+            localStorage.setItem('userId', newUser.id);
+            localStorage.setItem('username', newUser.username);
+            localStorage.setItem('email', newUser.email);
+            
+            
+            sessionStorage.setItem('currentUser', JSON.stringify({
+                id: newUser.id,
+                username: newUser.username,
+                email: newUser.email,
+                createdAt: newUser.createdAt
+            }));
+            
+            
+            document.getElementById('reg-username').value = '';
+            document.getElementById('reg-email').value = '';
+            document.getElementById('reg-password').value = '';
+            
+            showNotification(t('registerSuccess'), 'success');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1000);
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#2ecc71' : '#e74c3c'};
+                color: white;
+                padding: 1rem 2rem;
+                border-radius: 10px;
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+
+   <style>
+        body {
+            background:#1e2a3a !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .welcome-content {
+            text-align: center;
+            
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .main-title {
+            text-align: center;
+            color: #ffffff !important;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5) !important;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-text {
+            text-align: center;
+            color: #ffffff !important;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5) !important;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 2px solid rgba(255,255,255,0.8);
+            border-radius: 15px;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(0,0,0,0.6);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #1e2a3a;
+            background: rgba(255,255,255,1);
+            box-shadow: 0 0 20px rgba(107, 129, 255, 0.3);
+        }
+
+        .login-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .login-form {
+            display: none;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .login-form.active {
+            display: block;
+        }
+
+        .start-button {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 15px;
+            background: #1e2a3a;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 0.5rem;
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(107, 129, 255, 0.3);
+              background: #7f8c8d;
+
+        }
+
+        .difficulty-btn {
+            background: rgba(255,255,255,0.9);
+            border: 2px solid rgba(0,0,0,0.08);
+            color: #222333;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .difficulty-btn:hover {
+            background: rgba(255,255,255,1);
+            transform: translateY(-1px);
+        }
+
+        .difficulty-btn.selected {
+            background: #7f8c8d;
+            border-color: #1e2a3a;
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(107, 129, 255, 0.25);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</body>
+</html>
